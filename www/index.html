@@ -12,12 +12,13 @@ h1{margin:6px 0 2px;font-size:32px;color:#e8c66a;text-shadow:0 0 18px rgba(232,1
 .kutu{background:rgba(4,32,28,.75);border:1px solid rgba(232,198,106,.45);border-radius:999px;padding:8px 18px;font-weight:700;color:#e8c66a}
 #kelimeler{display:flex;flex-direction:column;gap:8px;align-items:center;margin:14px 0;min-height:150px;justify-content:center}
 .satir{display:flex;gap:6px}
-.harf{width:38px;height:38px;border-radius:9px;background:linear-gradient(145deg,#0a5c4e,#04382f);border:1px solid rgba(232,198,106,.55);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#f0d488;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.harf{width:38px;height:38px;border-radius:9px;background:linear-gradient(145deg,#0a5c4e,#04382f);border:1px solid rgba(232,198,106,.55);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#f0d488}
 .harf.acik{background:linear-gradient(145deg,#f2d67c,#c9962e);color:#2b1f05}
 #yazilan{height:44px;font-size:28px;font-weight:800;letter-spacing:6px;color:#f0d488;text-shadow:0 0 14px rgba(240,212,136,.6)}
-#cark{position:relative;width:250px;height:250px;margin-top:6px}
+#cark{position:relative;width:250px;height:250px;margin-top:6px;touch-action:none}
 #orta{position:absolute;inset:34px;border-radius:50%;border:2px solid rgba(232,198,106,.75);box-shadow:0 0 24px rgba(232,198,106,.25),inset 0 0 24px rgba(232,198,106,.12)}
-.dugme{position:absolute;width:64px;height:64px;border-radius:16px;border:1px solid rgba(232,198,106,.8);background:linear-gradient(145deg,#0a5c4e,#04382f);color:#f0d488;font-size:26px;font-weight:800;font-family:Georgia,serif;box-shadow:0 5px 0 #02120f;transform:translate(-50%,-50%)}
+#cizgi{position:absolute;inset:0;width:250px;height:250px;pointer-events:none;z-index:2}
+.dugme{position:absolute;width:64px;height:64px;border-radius:16px;border:1px solid rgba(232,198,106,.8);background:linear-gradient(145deg,#0a5c4e,#04382f);color:#f0d488;font-size:26px;font-weight:800;font-family:Georgia,serif;box-shadow:0 5px 0 #02120f;transform:translate(-50%,-50%);z-index:3;touch-action:none}
 .dugme.secili{background:linear-gradient(145deg,#f2d67c,#c9962e);color:#2b1f05;box-shadow:0 2px 0 #7a5a14}
 .alt{display:flex;gap:10px;margin-top:16px}
 .alt button{border:1px solid rgba(232,198,106,.45);border-radius:14px;padding:13px 16px;font-size:16px;font-weight:700;background:rgba(4,32,28,.8);color:#f3e5bb;font-family:Georgia,serif}
@@ -44,7 +45,7 @@ h1{margin:6px 0 2px;font-size:32px;color:#e8c66a;text-shadow:0 0 18px rgba(232,1
 <div class="ust"><div class="kutu" id="bolum"></div><div class="kutu" id="puan"></div></div>
 <div id="kelimeler"></div>
 <div id="yazilan"></div>
-<div id="cark"><div id="orta"></div></div>
+<div id="cark"><div id="orta"></div><svg id="cizgi"><polyline id="hat" fill="none" stroke="#f0d488" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></svg></div>
 <div class="alt">
 <button onclick="karistir()">Karıştır</button>
 <button onclick="sil()">Sil</button>
@@ -67,7 +68,7 @@ const BOL=[
 {h:"KÖPRÜ",k:["KÖPRÜ"]}
 ];
 let b=+localStorage.getItem("b")||0,p=+localStorage.getItem("p")||0;
-let bulunan=new Set(),secilen=[],harfler=[],ipucuKelime="";
+let bulunan=new Set(),secilen=[],harfler=[],ipucuKelime="",surukle=false,merkezler=[];
 const $=id=>document.getElementById(id);
 function basla(){if(b>=BOL.length)b=0;bulunan=new Set();secilen=[];ipucuKelime="";harfler=[...BOL[b].h];$("son").style.display="none";ciz()}
 function ciz(){
@@ -76,17 +77,30 @@ function ciz(){
  $("kelimeler").innerHTML=BOL[b].k.map(k=>'<div class="satir">'+[...k].map((c,i)=>'<div class="harf '+(bulunan.has(k)||(ipucuKelime===k&&i===0)?"acik":"")+'">'+(bulunan.has(k)||(ipucuKelime===k&&i===0)?c:"")+"</div>").join("")+"</div>").join("");
  $("yazilan").textContent=secilen.map(i=>harfler[i]).join("");
  const c=$("cark");c.querySelectorAll(".dugme").forEach(e=>e.remove());
+ merkezler=[];
  harfler.forEach((h,i)=>{
   const a=i/harfler.length*Math.PI*2-Math.PI/2;
+  const x=125+Math.cos(a)*92,y=125+Math.sin(a)*92;
+  merkezler.push([x,y]);
   const d=document.createElement("button");
   d.className="dugme"+(secilen.includes(i)?" secili":"");
-  d.textContent=h;
-  d.style.left=(125+Math.cos(a)*92)+"px";
-  d.style.top=(125+Math.sin(a)*92)+"px";
-  d.onclick=()=>{const s=secilen.indexOf(i);s>=0?secilen.splice(s,1):secilen.push(i);ciz()};
+  d.textContent=h;d.style.left=x+"px";d.style.top=y+"px";
   c.appendChild(d);
  });
+ $("hat").setAttribute("points",secilen.map(i=>merkezler[i].join(",")).join(" "));
 }
+function sec(i){
+ if(secilen.length>1&&secilen[secilen.length-2]===i){secilen.pop();ciz();return}
+ if(!secilen.includes(i)){secilen.push(i);ciz()}
+}
+function nokta(e){
+ const r=$("cark").getBoundingClientRect();
+ const x=e.clientX-r.left,y=e.clientY-r.top;
+ merkezler.forEach((m,i)=>{if(Math.hypot(x-m[0],y-m[1])<42)sec(i)});
+}
+$("cark").addEventListener("pointerdown",e=>{surukle=true;secilen=[];nokta(e);e.preventDefault()});
+$("cark").addEventListener("pointermove",e=>{if(surukle)nokta(e)});
+window.addEventListener("pointerup",()=>{if(surukle&&secilen.length>1)dene();surukle=false});
 function bildir(t){$("bildiri").textContent=t;setTimeout(()=>$("bildiri").textContent="",1800)}
 function dene(){
  const k=secilen.map(i=>harfler[i]).join("");
@@ -94,9 +108,9 @@ function dene(){
   bulunan.add(k);p+=k.length*10;secilen=[];ipucuKelime="";
   localStorage.setItem("p",p);ciz();bildir("Doğru! ✦");
   if(bulunan.size===BOL[b].k.length){$("sonYazi").textContent="Puanın: "+p;setTimeout(()=>$("son").style.display="flex",500)}
- }else bildir(bulunan.has(k)?"Bu kelimeyi buldun":"Olmadı, bir daha dene");
+ }else{secilen=[];ciz();bildir(bulunan.has(k)?"Bu kelimeyi buldun":"Olmadı, bir daha dene")}
 }
-function sil(){secilen.pop();ciz()}
+function sil(){secilen=[];ciz()}
 function karistir(){harfler.sort(()=>Math.random()-.5);secilen=[];ciz()}
 function ipucu(){
  const k=BOL[b].k.find(x=>!bulunan.has(x));if(!k)return;
