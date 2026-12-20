@@ -57,7 +57,7 @@ h1{margin:6px 0 2px;font-size:32px;color:#e8c66a;text-shadow:0 0 18px rgba(232,1
 <script>
 const BOL=[
 {h:"GÜNEŞ",k:["GÜN","ŞEN","GÜNEŞ"]},
-{h:"YILDIZ",k:["YIL","DİL","YILDIZ"]},
+{h:"YILDIZ",k:["YIL","DIL","YILDIZ"]},
 {h:"ÇİÇEK",k:["İÇ","ÇEK","ÇİÇEK"]},
 {h:"ORMAN",k:["ORAN","ORMAN"]},
 {h:"DENİZ",k:["DİZ","DENİZ"]},
@@ -72,7 +72,7 @@ let bulunan=new Set(),secilen=[],harfler=[],ipucuKelime="",surukle=false,merkezl
 const $=id=>document.getElementById(id);
 function basla(){if(b>=BOL.length)b=0;bulunan=new Set();secilen=[];ipucuKelime="";harfler=[...BOL[b].h];$("son").style.display="none";ciz()}
 function ciz(){
- $("bolum").textContent="Bölüm "+(b+1)+" · v4";
+ $("bolum").textContent="Bölüm "+(b+1)+" · v5";
  $("puan").textContent="✦ "+p;
  $("kelimeler").innerHTML=BOL[b].k.map(k=>'<div class="satir">'+[...k].map((c,i)=>'<div class="harf '+(bulunan.has(k)||(ipucuKelime===k&&i===0)?"acik":"")+'">'+(bulunan.has(k)||(ipucuKelime===k&&i===0)?c:"")+"</div>").join("")+"</div>").join("");
  $("yazilan").textContent=secilen.map(i=>harfler[i]).join("");
