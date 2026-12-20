@@ -39,7 +39,7 @@ h1{margin:6px 0 2px;font-size:32px;color:#e8c66a;text-shadow:0 0 18px rgba(232,1
 <h2>Kelime Işığı</h2>
 <p>Her kelime bir yol açar.<br>Her ışık yeni bir keşif getirir.</p>
 <button onclick="document.getElementById('giris').style.display='none'">Oyuna Devam Et</button>
-<p style="font-size:14px">Süre yok · Kaybetmek yok · Kendi hızında</p>
+<p style="font-size:14px">Süre yok · Ses yok · Kendi hızında</p>
 </div></div>
 <h1>✦ Kelime Işığı</h1>
 <div class="ust"><div class="kutu" id="bolum"></div><div class="kutu" id="puan"></div></div>
@@ -65,26 +65,53 @@ const BOL=[
 {h:"SEVGİ",k:["SEV","SEVGİ"]},
 {h:"TOPRAK",k:["TOP","KAP","TOPRAK"]},
 {h:"YAPRAK",k:["YAP","PAY","YAPRAK"]},
-{h:"KÖPRÜ",k:["KÖPRÜ"]}
+{h:"KÖPRÜ",k:["KÖPRÜ"]},
+{h:"MACERA",k:["CAM","ARA","MERA","MACERA"]},
+{h:"FIRTINA",k:["TIR","NAR","ANIT","FIRIN","FIRTINA"]},
+{h:"KARNAVAL",k:["KAR","NAR","ARKA","KANAL","KARNAVAL"]},
+{h:"RÜZGAR",k:["ZAR","GAR","GAZ","RÜZGAR"]},
+{h:"ŞELALE",k:["ŞAL","LALE","ELLE","ŞELALE"]},
+{h:"YELKEN",k:["YEL","KEL","KENE","LEKE","YELKEN"]},
+{h:"KAPTAN",k:["KAP","ATAK","KANAT","KAPTAN"]},
+{h:"DENİZCİ",k:["İZ","DİN","İNCE","DENİZ","DENİZCİ"]},
+{h:"GÖKYÜZÜ",k:["GÖK","GÖZ","KÖY","YÜZ","GÖKYÜZÜ"]},
+{h:"YARIMADA",k:["ADA","MAYA","DAYI","YARIM","YARIMADA"]},
+{h:"AYDINLIK",k:["YIL","KIL","AYLIK","YAKIN","AYDIN","AYDINLIK"]},
+{h:"SERÜVEN",k:["SER","SÜRE","EVREN","SEVEN","SERÜVEN"]},
+{h:"HAYALET",k:["AY","ALET","HAYAL","HAYAT","HAYALET"]},
+{h:"CESARET",k:["SET","SERA","TERS","ESER","CESARET"]},
+{h:"ÖZGÜRLÜK",k:["ÖZ","GÜL","KÜL","ÖZGÜR","ÖZGÜRLÜK"]},
+{h:"DOSTLUK",k:["DOST","KOL","SOL","TOK","DOSTLUK"]},
+{h:"MUTLULUK",k:["KUL","MUTLU","KUTLU","MUTLULUK"]},
+{h:"İLKBAHAR",k:["İLK","KARA","ARKA","BAHAR","İLKBAHAR"]},
+{h:"SONBAHAR",k:["SON","BAR","NAR","SABAH","BAHAR","SONBAHAR"]},
+{h:"KAHRAMAN",k:["KAN","ANA","KARA","ARMA","HARAM","KAHRAMAN"]}
 ];
 let b=+localStorage.getItem("b")||0,p=+localStorage.getItem("p")||0;
 let bulunan=new Set(),secilen=[],harfler=[],ipucuKelime="",surukle=false,merkezler=[],parmak=null;
 const $=id=>document.getElementById(id);
 function basla(){if(b>=BOL.length)b=0;bulunan=new Set();secilen=[];ipucuKelime="";harfler=[...BOL[b].h];$("son").style.display="none";ciz()}
 function ciz(){
- $("bolum").textContent="Bölüm "+(b+1)+" · v5";
+ $("bolum").textContent="Bölüm "+(b+1)+" · v6";
  $("puan").textContent="✦ "+p;
- $("kelimeler").innerHTML=BOL[b].k.map(k=>'<div class="satir">'+[...k].map((c,i)=>'<div class="harf '+(bulunan.has(k)||(ipucuKelime===k&&i===0)?"acik":"")+'">'+(bulunan.has(k)||(ipucuKelime===k&&i===0)?c:"")+"</div>").join("")+"</div>").join("");
+ const enUzun=Math.max(...BOL[b].k.map(k=>[...k].length));
+ const boy=enUzun>7?30:enUzun>6?34:38;
+ const yazi=enUzun>7?16:enUzun>6?18:20;
+ $("kelimeler").innerHTML=BOL[b].k.map(k=>'<div class="satir">'+[...k].map((c,i)=>'<div class="harf '+(bulunan.has(k)||(ipucuKelime===k&&i===0)?"acik":"")+'" style="width:'+boy+'px;height:'+boy+'px;font-size:'+yazi+'px">'+(bulunan.has(k)||(ipucuKelime===k&&i===0)?c:"")+"</div>").join("")+"</div>").join("");
  $("yazilan").textContent=secilen.map(i=>harfler[i]).join("");
  const c=$("cark");c.querySelectorAll(".dugme").forEach(e=>e.remove());
  merkezler=[];
+ const dugmeBoy=harfler.length>6?54:64;
+ const yaricap=harfler.length>6?96:92;
  harfler.forEach((h,i)=>{
   const a=i/harfler.length*Math.PI*2-Math.PI/2;
-  const x=125+Math.cos(a)*92,y=125+Math.sin(a)*92;
+  const x=125+Math.cos(a)*yaricap,y=125+Math.sin(a)*yaricap;
   merkezler.push([x,y]);
   const d=document.createElement("button");
   d.className="dugme"+(secilen.includes(i)?" secili":"");
   d.textContent=h;d.style.left=x+"px";d.style.top=y+"px";
+  d.style.width=dugmeBoy+"px";d.style.height=dugmeBoy+"px";
+  d.style.fontSize=(harfler.length>6?22:26)+"px";
   c.appendChild(d);
  });
  const cv=$("cizgi"),x2=cv.getContext("2d");
