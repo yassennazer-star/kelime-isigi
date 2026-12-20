@@ -17,14 +17,14 @@ h1{margin:6px 0 2px;font-size:32px;color:#e8c66a;text-shadow:0 0 18px rgba(232,1
 #yazilan{height:44px;font-size:28px;font-weight:800;letter-spacing:6px;color:#f0d488;text-shadow:0 0 14px rgba(240,212,136,.6)}
 #cark{position:relative;width:250px;height:250px;margin-top:6px;touch-action:none}
 #orta{position:absolute;inset:34px;border-radius:50%;border:2px solid rgba(232,198,106,.75);box-shadow:0 0 24px rgba(232,198,106,.25),inset 0 0 24px rgba(232,198,106,.12)}
-#cizgi{position:absolute;inset:0;width:250px;height:250px;pointer-events:none;z-index:4;overflow:visible}
+#cizgi{position:absolute;left:0;top:0;pointer-events:none;z-index:10}
 .dugme{position:absolute;width:64px;height:64px;border-radius:16px;border:1px solid rgba(232,198,106,.8);background:linear-gradient(145deg,#0a5c4e,#04382f);color:#f0d488;font-size:26px;font-weight:800;font-family:Georgia,serif;box-shadow:0 5px 0 #02120f;transform:translate(-50%,-50%);z-index:3;touch-action:none}
 .dugme.secili{background:linear-gradient(145deg,#f2d67c,#c9962e);color:#2b1f05;box-shadow:0 2px 0 #7a5a14}
 .alt{display:flex;gap:10px;margin-top:16px}
 .alt button{border:1px solid rgba(232,198,106,.45);border-radius:14px;padding:13px 16px;font-size:16px;font-weight:700;background:rgba(4,32,28,.8);color:#f3e5bb;font-family:Georgia,serif}
 #dene{background:linear-gradient(145deg,#f2d67c,#d9ab3c);color:#2b1f05;border:none}
 #bildiri{height:26px;margin-top:12px;font-weight:700;color:#f0d488}
-#son,#giris{position:fixed;inset:0;background:radial-gradient(circle at 50% 32%,#0a352e,#020c0a 70%);display:none;align-items:center;justify-content:center;z-index:5}
+#son,#giris{position:fixed;inset:0;background:radial-gradient(circle at 50% 32%,#0a352e,#020c0a 70%);display:none;align-items:center;justify-content:center;z-index:20}
 #giris{display:flex}
 .ic{text-align:center;width:88%;max-width:360px}
 .ic h2{font-size:42px;color:#e8c66a;margin:10px 0;text-shadow:0 0 22px rgba(232,198,106,.5)}
@@ -45,7 +45,7 @@ h1{margin:6px 0 2px;font-size:32px;color:#e8c66a;text-shadow:0 0 18px rgba(232,1
 <div class="ust"><div class="kutu" id="bolum"></div><div class="kutu" id="puan"></div></div>
 <div id="kelimeler"></div>
 <div id="yazilan"></div>
-<div id="cark"><div id="orta"></div><svg id="cizgi"><polyline id="hat" fill="none" stroke="#f0d488" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/></svg></div>
+<div id="cark"><div id="orta"></div><canvas id="cizgi" width="250" height="250"></canvas></div>
 <div class="alt">
 <button onclick="karistir()">Karıştır</button>
 <button onclick="sil()">Sil</button>
@@ -72,7 +72,7 @@ let bulunan=new Set(),secilen=[],harfler=[],ipucuKelime="",surukle=false,merkezl
 const $=id=>document.getElementById(id);
 function basla(){if(b>=BOL.length)b=0;bulunan=new Set();secilen=[];ipucuKelime="";harfler=[...BOL[b].h];$("son").style.display="none";ciz()}
 function ciz(){
- $("bolum").textContent="Bölüm "+(b+1);
+ $("bolum").textContent="Bölüm "+(b+1)+" · v4";
  $("puan").textContent="✦ "+p;
  $("kelimeler").innerHTML=BOL[b].k.map(k=>'<div class="satir">'+[...k].map((c,i)=>'<div class="harf '+(bulunan.has(k)||(ipucuKelime===k&&i===0)?"acik":"")+'">'+(bulunan.has(k)||(ipucuKelime===k&&i===0)?c:"")+"</div>").join("")+"</div>").join("");
  $("yazilan").textContent=secilen.map(i=>harfler[i]).join("");
@@ -87,13 +87,21 @@ function ciz(){
   d.textContent=h;d.style.left=x+"px";d.style.top=y+"px";
   c.appendChild(d);
  });
- let pts=secilen.map(i=>merkezler[i].join(","));
- if(parmak&&secilen.length)pts.push(parmak.join(","));
- $("hat").setAttribute("points",pts.join(" "));
+ const cv=$("cizgi"),x2=cv.getContext("2d");
+ x2.clearRect(0,0,250,250);
+ if(secilen.length){
+  x2.beginPath();
+  x2.moveTo(merkezler[secilen[0]][0],merkezler[secilen[0]][1]);
+  secilen.forEach(i=>x2.lineTo(merkezler[i][0],merkezler[i][1]));
+  if(parmak)x2.lineTo(parmak[0],parmak[1]);
+  x2.strokeStyle="rgba(240,212,136,0.65)";
+  x2.lineWidth=14;x2.lineCap="round";x2.lineJoin="round";
+  x2.stroke();
+ }
 }
 function sec(i){
- if(secilen.length>1&&secilen[secilen.length-2]===i){secilen.pop();ciz();return}
- if(!secilen.includes(i)){secilen.push(i);ciz()}
+ if(secilen.length>1&&secilen[secilen.length-2]===i){secilen.pop();return}
+ if(!secilen.includes(i))secilen.push(i);
 }
 function nokta(e){
  const r=$("cark").getBoundingClientRect();
