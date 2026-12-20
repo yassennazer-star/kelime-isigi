@@ -17,7 +17,7 @@ h1{margin:6px 0 2px;font-size:32px;color:#e8c66a;text-shadow:0 0 18px rgba(232,1
 #yazilan{height:44px;font-size:28px;font-weight:800;letter-spacing:6px;color:#f0d488;text-shadow:0 0 14px rgba(240,212,136,.6)}
 #cark{position:relative;width:250px;height:250px;margin-top:6px;touch-action:none}
 #orta{position:absolute;inset:34px;border-radius:50%;border:2px solid rgba(232,198,106,.75);box-shadow:0 0 24px rgba(232,198,106,.25),inset 0 0 24px rgba(232,198,106,.12)}
-#cizgi{position:absolute;inset:0;width:250px;height:250px;pointer-events:none;z-index:2}
+#cizgi{position:absolute;inset:0;width:250px;height:250px;pointer-events:none;z-index:4;overflow:visible}
 .dugme{position:absolute;width:64px;height:64px;border-radius:16px;border:1px solid rgba(232,198,106,.8);background:linear-gradient(145deg,#0a5c4e,#04382f);color:#f0d488;font-size:26px;font-weight:800;font-family:Georgia,serif;box-shadow:0 5px 0 #02120f;transform:translate(-50%,-50%);z-index:3;touch-action:none}
 .dugme.secili{background:linear-gradient(145deg,#f2d67c,#c9962e);color:#2b1f05;box-shadow:0 2px 0 #7a5a14}
 .alt{display:flex;gap:10px;margin-top:16px}
@@ -45,7 +45,7 @@ h1{margin:6px 0 2px;font-size:32px;color:#e8c66a;text-shadow:0 0 18px rgba(232,1
 <div class="ust"><div class="kutu" id="bolum"></div><div class="kutu" id="puan"></div></div>
 <div id="kelimeler"></div>
 <div id="yazilan"></div>
-<div id="cark"><div id="orta"></div><svg id="cizgi"><polyline id="hat" fill="none" stroke="#f0d488" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/></svg></div>
+<div id="cark"><div id="orta"></div><svg id="cizgi"><polyline id="hat" fill="none" stroke="#f0d488" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/></svg></div>
 <div class="alt">
 <button onclick="karistir()">Karıştır</button>
 <button onclick="sil()">Sil</button>
@@ -68,7 +68,7 @@ const BOL=[
 {h:"KÖPRÜ",k:["KÖPRÜ"]}
 ];
 let b=+localStorage.getItem("b")||0,p=+localStorage.getItem("p")||0;
-let bulunan=new Set(),secilen=[],harfler=[],ipucuKelime="",surukle=false,merkezler=[];
+let bulunan=new Set(),secilen=[],harfler=[],ipucuKelime="",surukle=false,merkezler=[],parmak=null;
 const $=id=>document.getElementById(id);
 function basla(){if(b>=BOL.length)b=0;bulunan=new Set();secilen=[];ipucuKelime="";harfler=[...BOL[b].h];$("son").style.display="none";ciz()}
 function ciz(){
@@ -87,7 +87,9 @@ function ciz(){
   d.textContent=h;d.style.left=x+"px";d.style.top=y+"px";
   c.appendChild(d);
  });
- $("hat").setAttribute("points",secilen.map(i=>merkezler[i].join(",")).join(" "));
+ let pts=secilen.map(i=>merkezler[i].join(","));
+ if(parmak&&secilen.length)pts.push(parmak.join(","));
+ $("hat").setAttribute("points",pts.join(" "));
 }
 function sec(i){
  if(secilen.length>1&&secilen[secilen.length-2]===i){secilen.pop();ciz();return}
@@ -96,11 +98,13 @@ function sec(i){
 function nokta(e){
  const r=$("cark").getBoundingClientRect();
  const x=e.clientX-r.left,y=e.clientY-r.top;
+ parmak=[x,y];
  merkezler.forEach((m,i)=>{if(Math.hypot(x-m[0],y-m[1])<42)sec(i)});
+ ciz();
 }
 $("cark").addEventListener("pointerdown",e=>{surukle=true;secilen=[];nokta(e);e.preventDefault()});
 $("cark").addEventListener("pointermove",e=>{if(surukle)nokta(e)});
-window.addEventListener("pointerup",()=>{if(surukle&&secilen.length>1)dene();surukle=false});
+window.addEventListener("pointerup",()=>{parmak=null;if(surukle&&secilen.length>1)dene();else ciz();surukle=false});
 function bildir(t){$("bildiri").textContent=t;setTimeout(()=>$("bildiri").textContent="",1800)}
 function dene(){
  const k=secilen.map(i=>harfler[i]).join("");
