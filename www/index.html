@@ -9,7 +9,7 @@
 body{margin:0;font-family:Georgia,serif;background:radial-gradient(circle at 50% 30%,#0a352e,#041714 55%,#020c0a);color:#f3e5bb;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
 h1{margin:6px 0 2px;font-size:32px;color:#e8c66a;text-shadow:0 0 18px rgba(232,198,106,.45)}
 .ust{display:flex;gap:10px;margin:10px 0}
-.kutu{background:rgba(4,32,28,.75);border:1px solid rgba(232,198,106,.45);border-radius:999px;padding:8px 18px;font-weight:700;color:#e8c66a}
+.kutu{background:rgba(4,32,28,.75);border:1px solid rgba(232,198,106,.45);border-radius:999px;padding:8px 18px;font-weight:700;color:#e8c66a;font-family:Georgia,serif;font-size:16px}
 #kelimeler{display:flex;flex-direction:column;gap:8px;align-items:center;margin:14px 0;min-height:150px;justify-content:center}
 .satir{display:flex;gap:6px}
 .harf{width:38px;height:38px;border-radius:9px;background:linear-gradient(145deg,#0a5c4e,#04382f);border:1px solid rgba(232,198,106,.55);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:#f0d488}
@@ -24,13 +24,17 @@ h1{margin:6px 0 2px;font-size:32px;color:#e8c66a;text-shadow:0 0 18px rgba(232,1
 .alt button{border:1px solid rgba(232,198,106,.45);border-radius:14px;padding:13px 16px;font-size:16px;font-weight:700;background:rgba(4,32,28,.8);color:#f3e5bb;font-family:Georgia,serif}
 #dene{background:linear-gradient(145deg,#f2d67c,#d9ab3c);color:#2b1f05;border:none}
 #bildiri{height:26px;margin-top:12px;font-weight:700;color:#f0d488}
-#son,#giris{position:fixed;inset:0;background:radial-gradient(circle at 50% 32%,#0a352e,#020c0a 70%);display:none;align-items:center;justify-content:center;z-index:20}
+#son,#giris,#bolumler{position:fixed;inset:0;background:radial-gradient(circle at 50% 32%,#0a352e,#020c0a 70%);display:none;align-items:center;justify-content:center;z-index:20}
 #giris{display:flex}
 .ic{text-align:center;width:88%;max-width:360px}
 .ic h2{font-size:42px;color:#e8c66a;margin:10px 0;text-shadow:0 0 22px rgba(232,198,106,.5)}
 .ic p{color:#d8e6dc;font-size:18px;line-height:1.6}
 .ic button{border:none;border-radius:18px;padding:17px 22px;font-size:18px;font-weight:800;background:linear-gradient(145deg,#f2d67c,#d9ab3c);color:#2b1f05;width:100%;font-family:Georgia,serif;margin-top:18px}
 .yildiz{font-size:54px;color:#e8c66a;text-shadow:0 0 26px rgba(232,198,106,.8)}
+#izgara{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}
+#izgara button{height:56px;border-radius:14px;border:1px solid rgba(232,198,106,.55);background:linear-gradient(145deg,#0a5c4e,#04382f);color:#f0d488;font-size:18px;font-weight:800;font-family:Georgia,serif;margin:0;padding:0}
+#izgara button.simdi{background:linear-gradient(145deg,#f2d67c,#c9962e);color:#2b1f05}
+#izgara button.kilitli{opacity:.35}
 </style>
 </head>
 <body>
@@ -41,8 +45,14 @@ h1{margin:6px 0 2px;font-size:32px;color:#e8c66a;text-shadow:0 0 18px rgba(232,1
 <button onclick="document.getElementById('giris').style.display='none'">Oyuna Devam Et</button>
 <p style="font-size:14px">Süre yok · Ses yok · Kendi hızında</p>
 </div></div>
+<div id="bolumler"><div class="ic">
+<div class="yildiz">✦</div>
+<h2 style="font-size:34px">Bölümler</h2>
+<div id="izgara"></div>
+<button onclick="document.getElementById('bolumler').style.display='none'">Geri Dön</button>
+</div></div>
 <h1>✦ Kelime Işığı</h1>
-<div class="ust"><div class="kutu" id="bolum"></div><div class="kutu" id="puan"></div></div>
+<div class="ust"><div class="kutu" id="bolum"></div><div class="kutu" id="puan"></div><button class="kutu" onclick="acBolumler()">Bölümler</button></div>
 <div id="kelimeler"></div>
 <div id="yazilan"></div>
 <div id="cark"><div id="orta"></div><canvas id="cizgi" width="250" height="250"></canvas></div>
@@ -88,9 +98,24 @@ const BOL=[
 {h:"KAHRAMAN",k:["KAN","ANA","KARA","ARMA","HARAM","KAHRAMAN"]}
 ];
 let b=+localStorage.getItem("b")||0,p=+localStorage.getItem("p")||0;
+let m=localStorage.getItem("m")===null?b:+localStorage.getItem("m");
+if(m<b)m=b;
 let bulunan=new Set(),secilen=[],harfler=[],ipucuKelime="",surukle=false,merkezler=[],parmak=null;
 const $=id=>document.getElementById(id);
-function basla(){if(b>=BOL.length)b=0;bulunan=new Set();secilen=[];ipucuKelime="";harfler=[...BOL[b].h];$("son").style.display="none";ciz()}
+function basla(){
+ if(b>=BOL.length)b=0;
+ if(b>m){m=b;localStorage.setItem("m",m)}
+ bulunan=new Set();secilen=[];ipucuKelime="";harfler=[...BOL[b].h];
+ $("son").style.display="none";ciz()
+}
+function acBolumler(){
+ $("izgara").innerHTML=BOL.map((x,i)=>{
+  const kilit=i>m;
+  return '<button class="'+(i===b?"simdi":kilit?"kilitli":"")+'" '+(kilit?"disabled":"")+' onclick="git('+i+')">'+(kilit?"🔒":(i+1)+(i<m?" ✦":""))+"</button>"
+ }).join("");
+ $("bolumler").style.display="flex";
+}
+function git(i){b=i;localStorage.setItem("b",b);$("bolumler").style.display="none";basla()}
 function ciz(){
  $("bolum").textContent="Bölüm "+(b+1)+" · v6";
  $("puan").textContent="✦ "+p;
@@ -134,7 +159,7 @@ function nokta(e){
  const r=$("cark").getBoundingClientRect();
  const x=e.clientX-r.left,y=e.clientY-r.top;
  parmak=[x,y];
- merkezler.forEach((m,i)=>{if(Math.hypot(x-m[0],y-m[1])<42)sec(i)});
+ merkezler.forEach((m2,i)=>{if(Math.hypot(x-m2[0],y-m2[1])<42)sec(i)});
  ciz();
 }
 $("cark").addEventListener("pointerdown",e=>{surukle=true;secilen=[];nokta(e);e.preventDefault()});
